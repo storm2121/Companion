@@ -327,7 +327,7 @@ const FILM = { width: 120, height: 240, wickX: 62, wickY: 225, tipY: 35 };
 // the wick (screened — the film is a flame on black), the render's still flame where the film
 // cannot play, and one wisp of smoke when it is blown out. `points` (wick, flameTip) and `box` ([x0, y0,
 // x1, y1]): its place's; `stillFlame`: the render's own flame, drawn by the stage (a picture element).
-export const StageCandle = ({ lit, onToggle, still, scale, points, box, stillFlame = null, onDrag, onMenu, onPrime, onFocus, onBlur, label }) => {
+export const StageCandle = ({ lit, onToggle, still, scale, points, box, stillFlame = null, onDrag, capture = false, onMenu, onPrime, onFocus, onBlur, label }) => {
   const rootRef = useRef(null);
   const videoRef = useRef(null);
   const press = usePress();
@@ -366,7 +366,12 @@ export const StageCandle = ({ lit, onToggle, still, scale, points, box, stillFla
   // its menu if it does not move); a right-click opens its menu (its places by name).
   const onPointerDown = (event) => {
     onPrime?.();
-    if (onDrag) press.down(event);
+    if (!onDrag) return;
+    press.down(event);
+    // (Swarm, drag race, `capture` (the production table): the pointer's moves stay with the candle that was pressed,
+    // as a book's do (TableStage TableHit): a quick hand's first move, already off the candle (moves coalesced on a
+    // busy machine), still takes it. The click it ends with is the press's to swallow, as after a book's drag.)
+    if (capture && event.button === 0) event.currentTarget.setPointerCapture?.(event.pointerId);
   };
   const onPointerMove = (event) => {
     const start = press.move(event);

@@ -20,8 +20,11 @@ Updated 2026-11-23. Everything after the "desk switch" commit is **not committed
 - [x] Cleanup: no grain layer over the desk or open book; the other time of day is no longer downloaded on every visit (new visitor: 4.96 MB, was 6.42).
 - [x] Tests (236), linter and build pass. Old app code untouched.
 
+- [x] **Live since 24 Nov** at https://companion-c4a42.web.app, behind the Home switch. Papers Home stays the default.
+
 ## Next
-- [ ] **You:** run `npm run dev`, then try the new opening, the lights and the highlights.
+- [ ] **You:** on the live site, switch Home to the desk and try it (opening, lights, highlights, moving books).
+- [ ] Move the pictures to a host with free bandwidth, so repeated downloads can't run up the bill.
 - [ ] To-do list opened from the small notebook: add, tick, reorder, delete. Decided, not built.
 - [ ] Commit the work.
 

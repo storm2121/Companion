@@ -1477,6 +1477,17 @@ const TableStage = ({
       else el.removeAttribute('data-gliding');
     });
   };
+  // Swarm, drag race (2026-11-25): a drag is rendered, and the window listens for its moves, release and Escape (the
+  // effect keyed on dragId below), before the pointer event that began it is over: a sync render flushes its passive
+  // effects at the end of its commit (React 19), so a release however soon after the press ends it, and the move that
+  // began it reaches the window's listener too. (setDrag alone rendered at the move's continuous priority, a task later,
+  // and the listeners came with the passive effects after that: a release in between was never heard, the thing stayed
+  // in the hand with the places marked and no hit area, and the NEXT pointerup anywhere dropped it on the place under
+  // the pointer then. room-harness/r8s-drag.mjs.)
+  const hold = (next) => {
+    offsetRef.current = [0, 0];
+    flushSync(() => setDrag(next));
+  };
   const startCandleDrag = (start) => {
     if (!onMoveCandle || drag) return;
     primeCandle('place');
@@ -1489,7 +1500,7 @@ const TableStage = ({
       });
     const targets = candleMarks(true);
     overRef.current = null;
-    setDrag({ id: 'candle', place: shownCandle, targets, start, candle: true, from: room });
+    hold({ id: 'candle', place: shownCandle, targets, start, candle: true, from: room });
   };
   // The places a taken book can go to, as marks (deskTable.js tableMarks: its rule; here each one's hull).
   const marksOf = (id, carried) =>
@@ -1525,7 +1536,7 @@ const TableStage = ({
         }
       : null;
     pullGeo.current = pullRef.current;
-    setDrag({ id, slot: arrangement.map[id], targets, start, from: room, pulling });
+    hold({ id, slot: arrangement.map[id], targets, start, from: room, pulling });
   };
   const pullRef = useRef(null);
   // Fix run 3, the pull (a better order than "24 css px, then settle", which still left one book over the other's
@@ -1714,6 +1725,12 @@ const TableStage = ({
     const move = (event) => {
       const d = dragNow.current;
       if (!d) return;
+      // (Swarm, drag race: a move with no button down: its release never reached the page (let go outside the window,
+      // the focus taken meanwhile). Back where it was, as usePress ends a press; it never follows the bare pointer.)
+      if (event.buttons === 0) {
+        goBack();
+        return;
+      }
       const dx = event.clientX - d.start[0];
       const dy = event.clientY - d.start[1];
       const shaped = d.pulling && !released ? pullNow.current.pullShape(dx, dy) : null;
@@ -2491,6 +2508,7 @@ const TableStage = ({
               box={core.candles[shownCandle].box}
               stillFlame={stillFlameRec ? <Pic rec={stillFlameRec} scale={scale} className="room-stage-flame-still" /> : null}
               onDrag={onMoveCandle && candleTargets ? startCandleDrag : undefined}
+              capture
               onMenu={onMoveCandle && candleTargets ? openCandleMenu : undefined}
               onPrime={primeCandle}
               onFocus={() => {
