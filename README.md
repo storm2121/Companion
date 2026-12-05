@@ -75,10 +75,6 @@ the palettes living entirely in CSS custom properties.
 ---
 
 
-## Project status
 
-A personal project, actively built between February and July 2026, running in production for
-its intended users. Some hardening steps are staged behind deploy parameters while the app is
-in testing; remaining work is tracked in [`todo.md`](todo.md).
 
 No license is attached: the code is published to be read, not reused.
