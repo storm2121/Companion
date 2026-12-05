@@ -1,18 +1,35 @@
 # Companion
 
-A calm, focus-friendly note-taking app for university students. Notes are organized by class
-and written on a **freeform block canvas** — draggable, resizable rich-text and image blocks
-that snap to their neighbours — rather than in a single linear document.
+A calm, focus-friendly note-taking workspace for university students with two visual modes: a classic **freeform block canvas** (draggable, resizable rich-text and image blocks that snap to their neighbours) and a **Room** mode featuring an interactive **Blender-rendered study desk** where courses sit as physical books you can open, stack, and rearrange by day or candlelight.
 
-Built with React 19, Vite 7, TipTap/ProseMirror, and Firebase (Auth, Firestore, Storage,
-Cloud Functions).
+Built with React 19, Vite 7, TipTap/ProseMirror, Blender static compositing, and Firebase (Auth, Firestore, Storage, Cloud Functions).
 
 > **Live:** https://companion-c4a42.web.app — sign-in is restricted to a single university
 > email domain (`@aui.ma`), so the deployment is not open for public sign-up.
 
+![Companion interactive study desk at night](docs/screenshots/desk-night.png)
+
+---
+
+## Screenshots
+
+| Study desk (Daylight & drag outlines) | Opened course book |
+|---|---|
+| ![Study desk in daylight with drag outlines](docs/screenshots/desk-day.png) | ![Opened course book on stand](docs/screenshots/desk-book-open.png) |
+
+| Note editor (Daylight + TipTap blocks) | Note editor (Night / Lamplight) |
+|---|---|
+| ![Note editor in daylight](docs/screenshots/note-editor-day.png) | ![Note editor in night mode](docs/screenshots/note-editor-night.png) |
+
 ---
 
 ## What's interesting in here
+
+**Interactive Blender-rendered study desk with no 3D at runtime.** Instead of shipping a heavy runtime WebGL scene, the desk composites pre-rendered Blender WebP layers across day, night, lamp on/off, and two candle positions. Eighteen book spots (three stacks of five, a near stack of two, and one flat book) support drag, keyboard, and menu reordering with undo and live drop-target outlines. At rest the page does about 2 ms of work a second, and a first visit downloads about 5 MB (cached locally afterward).
+→ [`app/src/room/TableDesk.jsx`](app/src/room/TableDesk.jsx) · [`app/src/room/DeskHome.jsx`](app/src/room/DeskHome.jsx) · [`app/src/room/components/desk/TableStage.jsx`](app/src/room/components/desk/TableStage.jsx)
+
+**Dual-mode architecture with strict lazy-loading boundaries.** Classic canvas (`NoteEditor`) and Room/Desk (`RoomLayout`, `RoomHomeDoor`, `DeskHome`) live in separate lazy-loaded route trees behind `RoomLoadBoundary` and `DeskBoundary`. Until the desk is switched on, none of its code or imagery is downloaded; phones and tablets get a lighter flow layout instead of the rendered table, and any load error falls back cleanly to Papers Home.
+→ [`app/src/designModes.js`](app/src/designModes.js) · [`app/src/App.jsx`](app/src/App.jsx) · [`app/src/room/RoomHomeDoor.jsx`](app/src/room/RoomHomeDoor.jsx)
 
 **Delta persistence for a block canvas.** Note content is stored as a block *map*
 (`{ [blockId]: block }`) plus an `order` array, not an array of blocks. A single keystroke
@@ -64,17 +81,15 @@ the palettes living entirely in CSS custom properties.
 
 | Area | Choice |
 |---|---|
-| UI | React 19, react-router-dom 7 |
+| UI | React 19, react-router-dom 7, Motion |
 | Build | Vite 7 |
-| Editor | TipTap 2 (ProseMirror) — custom font-size mark, tables, task lists |
+| Editor | TipTap 2 (ProseMirror) — custom font-size mark, tables, task lists, KaTeX |
 | Canvas | react-rnd |
+| Desk Visuals | Blender pre-rendered WebP layers (static compositing) |
 | Backend | Firebase 12 — Auth, Firestore, Storage, Cloud Functions (Node 24) |
-| Tests | `node --test` unit tests + Firebase rules tests on the emulators |
+| Tests | `node --test` unit tests + Firebase rules tests on the emulators (236 unit tests) |
 | Lint | ESLint 9 (flat config), clean baseline |
 
 ---
-
-
-
 
 No license is attached: the code is published to be read, not reused.
